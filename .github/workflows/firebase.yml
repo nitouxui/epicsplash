@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test
-      - name: Deploy Hosting and Firestore rules
+      - name: Deploy Firebase Hosting
         env:
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -27,4 +27,4 @@ jobs:
           trap 'rm -f "$credentials"' EXIT
           chmod 600 "$credentials"
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
-          GOOGLE_APPLICATION_CREDENTIALS="$credentials" npx --yes firebase-tools@14 deploy --project "$FIREBASE_PROJECT_ID" --only hosting,firestore:rules --non-interactive
+          GOOGLE_APPLICATION_CREDENTIALS="$credentials" npx --yes firebase-tools@14 deploy --project "$FIREBASE_PROJECT_ID" --only hosting --non-interactive

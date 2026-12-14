@@ -17,7 +17,7 @@ export async function cardPreview(id) {
 }
 
 export async function catalog() {
-  const {cards, pocketPrefixes, missing} = await get('./catalog-index.json?v=1', 8000);
+  const {cards, pocketPrefixes, missing} = await get('./catalog-index.json?v=2', 8000);
   return {
     cards: new Map(cards.map(card => [card.id, card])),
     isPocket: id => pocketPrefixes.some(prefix => id.startsWith(prefix)),

@@ -1,5 +1,5 @@
 import { $, el, button } from './ui.mjs';
-import { catalog, cardPreview } from './catalog.mjs?v=4';
+import { catalog, cardPreview } from './catalog.mjs?v=5';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
 import { connect } from './cloud.mjs?v=10';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';

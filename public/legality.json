@@ -464,6 +464,27 @@
     "source": null
   },
   {
+    "name": "Heal Powder",
+    "group": "Objeto",
+    "key": "Heal Powder *",
+    "max": 1,
+    "source": "https://pkmncards.com/?s=Heal+Powder",
+    "exact": [
+      "neo4-104"
+    ]
+  },
+  {
+    "name": "Moo-Moo Milk",
+    "group": "Objeto",
+    "key": "Moo-Moo Milk *",
+    "max": 1,
+    "source": "https://pkmncards.com/?s=Moo-Moo+Milk",
+    "exact": [
+      "neo1-101",
+      "ecard1-155"
+    ]
+  },
+  {
     "name": "Ancient Technical Machine [Rock]",
     "group": "Herramienta",
     "key": "Ancient Technical Machine [Rock]",
@@ -623,6 +644,38 @@
     "key": "Snowpoint Temple *",
     "max": 1,
     "source": "https://pkmncards.com/card/snowpoint-temple-legends-awakened-la-134/"
+  },
+  {
+    "name": "Healing Field",
+    "group": "Estadio",
+    "key": "Healing Field *",
+    "max": 1,
+    "source": "https://pkmncards.com/?s=Healing+Field",
+    "exact": [
+      "neo3-61"
+    ]
+  },
+  {
+    "name": "Legendary Trench",
+    "group": "Estadio",
+    "key": "Legendary Trench [←]",
+    "max": 4,
+    "source": "https://tcgdex.net/database/me-mega-evolution/me06-delta-reign/098-legendary-trench",
+    "exact": [
+      "me06-098",
+      "me06-98"
+    ]
+  },
+  {
+    "name": "Legendary Trench",
+    "group": "Estadio",
+    "key": "Legendary Trench [→]",
+    "max": 4,
+    "source": "https://tcgdex.net/database/me-mega-evolution/me06-delta-reign/099-legendary-trench",
+    "exact": [
+      "me06-099",
+      "me06-99"
+    ]
   },
   {
     "name": "Apricorn Maker",

@@ -74,7 +74,7 @@ function usesImage(source, url) {
 }
 
 function imageFallbackLanguage(card, url) {
-  if (card.requestedLanguage === 'en') return '';
+  if (!card.requestedLanguage || card.requestedLanguage === 'en') return '';
   if (card.preferredImages.some(source => usesImage(source, url))) return '';
   if (card.spanishImages.some(source => usesImage(source, url))) return 'es';
   if (usesImage(card.image, url)) return 'en';

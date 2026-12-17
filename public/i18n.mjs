@@ -601,7 +601,7 @@ export function t(value) {
 }
 export function tr(value, ...vars) {
   const template = t(value);
-  return template.replace(/\\{(\\d+)\\}/g, (_,i) => String(vars[Number(i)] ?? ''));
+  return template.replace(/\{(\d+)\}/g, (_,i) => String(vars[Number(i)] ?? ''));
 }
 function translateText(node) {
   if (!originals.has(node)) originals.set(node, node.nodeValue);

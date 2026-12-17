@@ -1,9 +1,11 @@
 import { $, el, button } from './ui.mjs';
+import { initLanguageSwitcher, t, tr, language } from './i18n.mjs';
 import { catalog, cardPreview } from './catalog.mjs?v=5';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
 import { connect } from './cloud.mjs?v=10';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';
 
+initLanguageSwitcher();
 const navigation = [...document.querySelectorAll('nav a')];
 const routes = navigation.map(link => link.getAttribute('href'));
 const adminPage = $('administracion');
@@ -32,6 +34,7 @@ function showPage() {
 }
 
 window.addEventListener('hashchange', showPage);
+document.addEventListener('epic:language-change', () => { if (ready) render(); });
 showPage();
 if (isAdminPath) {
   for (const link of document.querySelectorAll('.top a[href^="#"]')) {

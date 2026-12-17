@@ -264,3 +264,11 @@ body:has(main > .hero:not([hidden])) > footer{display:none}
 }
 .deck-grid-card .deck-row { border-top: 0; justify-content: space-between; }
 .deck-grid-card .tile-preview { width: 100%; }
+
+/* Site language switcher; keyboard accessible and visible on narrow screens. */
+.site-language{display:inline-flex;gap:.12rem;align-items:center;margin-left:auto;border:1px solid var(--line);border-radius:.55rem;padding:.15rem;background:var(--panel);white-space:nowrap}
+.site-language>span{font-size:.9rem;padding:0 .3rem}
+.site-language button{font-size:.77rem;font-weight:800;letter-spacing:.025em;padding:.34rem .43rem;border:0;border-radius:.35rem;background:transparent;min-width:2.2rem;color:var(--muted)}
+.site-language button[aria-pressed="true"]{background:var(--primary);color:#181622}
+.site-language button:hover:not([aria-pressed="true"]){color:var(--text);background:var(--line)}
+@media(max-width:720px){.top{gap:.75rem}.top nav{order:3;width:100%;justify-content:space-between}.site-language{margin-left:auto}.top nav a{font-size:.82rem}}

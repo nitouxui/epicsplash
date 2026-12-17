@@ -1,9 +1,11 @@
 import { $, el, button } from './ui.mjs';
+import { initLanguageSwitcher, t, tr, language } from './i18n.mjs';
 import { catalog, cardPreview } from './catalog.mjs?v=5';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
 import { connect } from './cloud.mjs?v=10';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';
 
+initLanguageSwitcher();
 const navigation = [...document.querySelectorAll('nav a')];
 const routes = navigation.map(link => link.getAttribute('href'));
 const adminPage = $('administracion');
@@ -32,6 +34,7 @@ function showPage() {
 }
 
 window.addEventListener('hashchange', showPage);
+document.addEventListener('epic:language-change', () => { if (ready) render(); });
 showPage();
 if (isAdminPath) {
   for (const link of document.querySelectorAll('.top a[href^="#"]')) {
@@ -123,8 +126,8 @@ function localized(card) {
 }
 
 function imageNotice(card, url) {
-  if (usesImage(card.reprint?.image, url)) return 'Imagen de otra edición en español · ' + card.reprintEdition;
-  return needsEnglishImageNotice(card, url) ? 'Imagen en inglés' : '';
+  if (usesImage(card.reprint?.image, url)) return tr('Imagen de otra edición en español · {0}', card.reprintEdition);
+  return needsEnglishImageNotice(card, url) ? t('Imagen en inglés') : '';
 }
 
 function cardCategory(card) {
@@ -154,19 +157,19 @@ function renderCatalog() {
     preview.className = 'tile-preview';
     preview.dataset.cardId = card.id;
     preview.setAttribute('aria-haspopup', 'dialog');
-    preview.setAttribute('aria-label', 'Ver detalle de ' + translated.name + ' (' + card.id + ')');
+    preview.setAttribute('aria-label', tr('Ver detalle de {0} ({1})', translated.name, card.id));
     const placeholder = el('span', 'Imagen no disponible', {class: 'placeholder'});
     const image = el('img', null, {alt: '', loading: 'lazy'});
     preview.append(image);
-    const summary = card.id + ' · Máx. ' + card.max;
+    const summary = tr('{0} · Máx. {1}', card.id, card.max);
     const imageLabel = el('small', summary +
-      (translated.spanish && !translated.spanishImages.length && translated.image ? ' · Imagen en inglés' : ''));
+      (translated.spanish && !translated.spanishImages.length && translated.image ? ' · ' + t('Imagen en inglés') : ''));
     image.onload = () => {
       const notice = imageNotice(translated, image.src);
       imageLabel.textContent = notice ? summary + ' · ' + notice : summary;
       if (usesImage(translated.alternateImage, image.src) &&
           !usesImage(card.es?.image, image.src) && !usesImage(card.image, image.src)) {
-        image.title = 'Imagen de otra impresión de Energía Agua básica (XY1-134)';
+        image.title = t('Imagen de otra impresión de Energía Agua básica (XY1-134)');
       }
     };
     setCardImage(image, translated, 'low', () => {
@@ -188,8 +191,7 @@ function updateCardDetail() {
   const card = cards.get(detailCardId);
   const quantity = deck[detailCardId] ?? 0;
   const allowed = canAdd(deck, cards, detailCardId);
-  $('card-detail-status').textContent = 'Copias en tu baraja: ' + quantity +
-    (allowed ? '' : '. Los límites actuales de tu baraja impiden añadir otra.');
+  $('card-detail-status').textContent = tr('Copias en tu baraja: {0}{1}', quantity, allowed ? '' : t('. Los límites actuales de tu baraja impiden añadir otra.'));
   $('card-detail-add').disabled = !allowed;
 }
 
@@ -197,10 +199,10 @@ function openCardDetail(card) {
   const dialog = $('card-detail');
   const translated = localized(card);
   const imageArea = $('card-detail-image');
-  const image = el('img', null, {alt: 'Carta de ' + translated.name});
+  const image = el('img', null, {alt: tr('Carta de {0}', translated.name)});
   detailCardId = card.id;
   $('card-detail-title').textContent = translated.name;
-  $('card-detail-meta').textContent = cardCategory(card) + ' · ' + card.id + ' · Máx. ' + card.max;
+  $('card-detail-meta').textContent = t(cardCategory(card)) + ' · ' + card.id + ' · ' + tr('{0} · Máx. {1}', '',card.max).replace(/^ · /,'');
   const languageNote = $('card-detail-language');
   languageNote.textContent = '';
   const showSource = source => $('card-detail-source').replaceChildren(...(source
@@ -273,15 +275,15 @@ function renderDeck() {
     const count = entries.reduce((sum, entry) => sum + entry.quantity, 0);
     const section = el('section', null, {class: 'deck-category'});
     const content = el('div', null, {class: 'deck-category-cards'});
-    section.append(el('h5', category + ' · ' + count), content);
+    section.append(el('h5', t(category) + ' · ' + count), content);
     sections.push(section);
     content.append(...entries.map(({id, quantity, card, name, preview}) => {
       const row = el('div', null, {class: 'deck-row'});
       const minus = button('−', () => change(id, -1));
-      minus.setAttribute('aria-label', 'Quitar ' + name);
+      minus.setAttribute('aria-label', tr('Quitar {0}', name));
       const plus = button('+', () => change(id, 1), !canAdd(deck, cards, id));
-      plus.setAttribute('aria-label', 'Añadir ' + name);
-      row.append(el('b', quantity, {'aria-label': quantity + ' copias'}), minus, plus);
+      plus.setAttribute('aria-label', tr('Añadir {0}', name));
+      row.append(el('b', quantity, {'aria-label': tr('{0} copias', quantity)}), minus, plus);
       if (!grid) {
         row.prepend(el('span', name));
         return row;
@@ -334,7 +336,7 @@ $('add-basic-water').onclick = () => {
   if (canAdd(deck, cards, basicWaterId)) change(basicWaterId, 1);
 };
 
-$('clear').onclick = () => { if (!Object.keys(deck).length || confirm('¿Vaciar tu baraja?')) { deck = {}; render(); } };
+$('clear').onclick = () => { if (!Object.keys(deck).length || confirm(t('¿Vaciar tu baraja?'))) { deck = {}; render(); } };
 for (const id of ['search', 'category', 'language']) $(id).addEventListener('input', () => { limit = 24; render(); });
 $('more').onclick = () => { limit += 24; renderCatalog(); };
 $('deck-view').onchange = render;
@@ -394,9 +396,9 @@ $('print').onclick = async () => {
       Promise.allSettled(unique.map(loadProxyImage))
     ]);
     const missing = unique.filter((_, index) => results[index].status === 'rejected');
-    if (missing.length) throw new Error('faltan imágenes para ' + [...new Set(missing.map(card => card.name))].join(', '));
+    if (missing.length) throw new Error(tr('Faltan imágenes para {0}.', [...new Set(missing.map(card => card.name))].join(', ')).replace(/\.$/, ''));
     if (results.some(result => result.value.english) &&
-        !confirm('Algunas cartas solo tienen imagen disponible en inglés. ¿Descargar el PDF con esas imágenes?')) {
+        !confirm(t('Algunas cartas solo tienen imagen disponible en inglés. ¿Descargar el PDF con esas imágenes?'))) {
       note.textContent = 'Descarga cancelada.';
       return;
     }
@@ -418,7 +420,7 @@ $('print').onclick = async () => {
     pdf.save('epic-splash-proxies.pdf');
     note.textContent = 'PDF descargado. Para conservar el tamaño de las cartas, imprime al 100 %.';
   } catch (error) {
-    note.textContent = 'No se pudo preparar el PDF: ' + error.message + '.';
+    note.textContent = tr('No se pudo preparar el PDF: {0}.', error.message);
   } finally {
     preparingPDF = false;
     $('print').disabled = !canDownloadPDF();
@@ -446,8 +448,8 @@ catalog().then(result => {
   ]));
   try { localStorage.setItem(cardLabelsKey, JSON.stringify(cardLabels)); } catch { /* Optional storage. */ }
   const visibleCount = [...cards.values()].filter(card => card.key !== 'water').length;
-  const notes = [visibleCount + ' impresiones disponibles'];
-  if (result.missing.length) notes.push('sin coincidencia en TCGdex: ' + result.missing.join(', '));
+  const notes = [tr('{0} impresiones disponibles', visibleCount)];
+  if (result.missing.length) notes.push(tr('sin coincidencia en TCGdex: {0}', result.missing.join(', ')));
   $('catalog-status').textContent = notes.join(' · ');
   render();
 }).catch(() => {

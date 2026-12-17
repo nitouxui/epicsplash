@@ -1,10 +1,12 @@
 import config from './firebase-config.mjs';
 import { $, el, button } from './ui.mjs';
+import { language, t, tr } from './i18n.mjs';
 
 const version = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-';
-const venueTime = new Intl.DateTimeFormat('es-CL', {
-  dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Santiago'
-});
+const formatEventDate = date => new Intl.DateTimeFormat(
+  ({es:'es-CL',en:'en-US',pt:'pt-BR'})[language()],
+  {dateStyle:'long',timeStyle:'short',timeZone:'America/Santiago'}
+).format(date);
 
 export async function connect(builder) {
   const admin = $('admin');
@@ -52,7 +54,7 @@ export async function connect(builder) {
       const upcoming = rows.events.filter(row => row.startAt > Date.now()).sort((a, b) => a.startAt - b.startAt);
       events.replaceChildren(...upcoming.map(row => {
         const tile = el('article', null);
-        tile.append(el('b', venueTime.format(row.startAt) + ' · hora de Santiago'),
+        tile.append(el('b', tr('{0} · hora de Santiago', formatEventDate(row.startAt))),
           el('h3', row.title), el('p', row.location), el('p', row.details));
         if (/^https?:\/\//i.test(row.url)) tile.append(el('a', 'Información e inscripción ↗', {href: row.url}));
         return tile;
@@ -63,7 +65,7 @@ export async function connect(builder) {
     $('presets').onchange = () => { $('load-preset').disabled = !$('presets').value; };
     $('load-preset').onclick = () => {
       const row = rows.decks.find(item => item.id === $('presets').value);
-      if (row && (!Object.keys(builder.snapshot()).length || confirm('¿Reemplazar el borrador por esta baraja?')))
+      if (row && (!Object.keys(builder.snapshot()).length || confirm(t('¿Reemplazar el borrador por esta baraja?'))))
         builder.load(row.cards);
     };
 
@@ -119,7 +121,7 @@ export async function connect(builder) {
           const changed = title.value.trim() !== record.title ||
             cards.length !== Object.keys(record.cards).length ||
             cards.some(([id, quantity]) => record.cards[id] !== quantity);
-          if (changed && !confirm('¿Volver al listado y descartar los cambios de esta baraja?')) return;
+          if (changed && !confirm(t('¿Volver al listado y descartar los cambios de esta baraja?'))) return;
         }
         resetEditor();
         if (builderSlot) showDeckEditor(false);
@@ -141,17 +143,17 @@ export async function connect(builder) {
         event.preventDefault();
         feedback.textContent = '';
         const payload = {title: title.value.trim(), owner: record?.owner ?? user.uid};
-        if (!payload.title) throw new Error('Escribe un nombre.');
+        if (!payload.title) throw new Error(t('Escribe un nombre.'));
         if (name === 'events') {
           const startAt = santiagoTime(date.value);
-          if (!Number.isFinite(startAt)) throw new Error('La hora no existe en Santiago. Elige otra.');
-          if (!location.value.trim()) throw new Error('Escribe el lugar del torneo.');
-          if (url.value && !/^https?:\/\//i.test(url.value)) throw new Error('Usa un enlace http o https.');
+          if (!Number.isFinite(startAt)) throw new Error(t('La hora no existe en Santiago. Elige otra.'));
+          if (!location.value.trim()) throw new Error(t('Escribe el lugar del torneo.'));
+          if (url.value && !/^https?:\/\//i.test(url.value)) throw new Error(t('Usa un enlace http o https.'));
           Object.assign(payload, {startAt, location: location.value.trim(), details: details.value.trim(), url: url.value.trim()});
         } else {
           payload.cards = builder.snapshot();
           const total = Object.values(payload.cards).reduce((sum, quantity) => sum + quantity, 0);
-          if (total < 1 || total > 60) throw new Error('La lista debe tener entre 1 y 60 cartas.');
+          if (total < 1 || total > 60) throw new Error(t('La lista debe tener entre 1 y 60 cartas.'));
         }
         const editing = Boolean(record);
         let savedId = record?.id;
@@ -162,7 +164,7 @@ export async function connect(builder) {
         } finally {
           section.inert = false;
         }
-        const success = editing ? 'Cambios guardados en «' + payload.title + '».' : '«' + payload.title + '» se publicó.';
+        const success = editing ? tr('Cambios guardados en «{0}».', payload.title) : tr('«{0}» se publicó.', payload.title);
         if (builderSlot) {
           if (!editing) {
             previousDraft = {};
@@ -170,7 +172,7 @@ export async function connect(builder) {
             builder.load(payload.cards, true);
           }
           record = {...payload, id: savedId};
-          editorHeading.textContent = 'Editando «' + payload.title + '»';
+          editorHeading.textContent = tr('Editando «{0}»', payload.title);
           submit.textContent = 'Guardar cambios';
           libraryStatus.textContent = success;
         } else resetEditor();
@@ -196,8 +198,8 @@ export async function connect(builder) {
         list.replaceChildren(...visible.map(row => {
           const line = el('div', null, {class: 'deck-row'});
           const detail = builderSlot
-            ? Object.values(row.cards ?? {}).reduce((sum, quantity) => sum + quantity, 0) + ' cartas'
-            : venueTime.format(row.startAt);
+            ? tr('{0} cartas', Object.values(row.cards ?? {}).reduce((sum, quantity) => sum + quantity, 0))
+            : formatEventDate(row.startAt);
           line.append(el('span', row.title + ' · ' + detail));
           if (!editable(row)) return line;
           line.append(button('Editar', () => {
@@ -205,7 +207,7 @@ export async function connect(builder) {
               editorHeading.focus();
               return;
             }
-            if (record && !confirm('¿Descartar los cambios y editar «' + row.title + '»?')) return;
+            if (record && !confirm(tr('¿Descartar los cambios y editar «{0}»?', row.title))) return;
             if (builderSlot && !record) previousDraft = builder.snapshot();
             record = row;
             title.value = row.title;
@@ -217,12 +219,12 @@ export async function connect(builder) {
             } else builder.load(row.cards, true);
             reset.hidden = false;
             feedback.textContent = '';
-            editorHeading.textContent = 'Editando «' + row.title + '»';
+            editorHeading.textContent = tr('Editando «{0}»', row.title);
             submit.textContent = 'Guardar cambios';
             if (builderSlot) showDeckEditor(true);
             else editorHeading.focus();
           }), button('Eliminar', run(async () => {
-            if (confirm('¿Eliminar «' + row.title + '»?')) {
+            if (confirm(tr('¿Eliminar «{0}»?', row.title))) {
               await db.deleteDoc(ref(name, row.id));
               if (record?.id === row.id) resetEditor();
             }
@@ -309,7 +311,7 @@ export async function connect(builder) {
         const uid = field(form, 'UID del usuario', 'uid', 'text', 128);
         const target = () => {
           const value = uid.value.trim();
-          if (!/^[a-zA-Z0-9_-]{1,128}$/.test(value) || value === user.uid) throw new Error('Ingresa el UID de otro usuario.');
+          if (!/^[a-zA-Z0-9_-]{1,128}$/.test(value) || value === user.uid) throw new Error(t('Ingresa el UID de otro usuario.'));
           return ref('roles', value);
         };
         form.onsubmit = run(async event => {
@@ -329,7 +331,7 @@ export async function connect(builder) {
           list.replaceChildren(...result.docs.map(({id}) => {
             const row = el('li', null, {class: 'deck-row'});
             row.append(el('span', id), button('Revocar acceso', run(async () => {
-              if (!confirm('¿Revocar el acceso de ' + id + '?')) return;
+              if (!confirm(tr('¿Revocar el acceso de {0}?', id))) return;
               await db.deleteDoc(ref('roles', id));
               message.textContent = 'Acceso revocado.';
             })));
@@ -342,6 +344,12 @@ export async function connect(builder) {
       }
       admin.append(controls, ...panels.map(({panel}) => panel));
     }
+
+    document.addEventListener('epic:language-change', () => {
+      renderPublic();
+      $('decks-management')?.update();
+      $('events-management')?.update();
+    });
 
     for (const name of Object.keys(rows)) db.onSnapshot(collection(name), result => {
       if (name === 'decks') deckListState = 'loaded';

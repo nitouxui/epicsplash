@@ -45,7 +45,7 @@ export const translations = {
     "pt": "Aprenda as regras especiais e monte seu primeiro deck."
   },
   "Manual de": {
-    "en": "Epic Splash",
+    "en": "Rules for",
     "pt": "Regras de"
   },
   "Manual original ES ↗": {

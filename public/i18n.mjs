@@ -84,11 +84,11 @@ export const translations = {
     "en": "When using Epic Splash, roll two six-sided dice simultaneously. If both show a 1, you may search your deck for a card that evolves from Eevee and put it into your hand.",
     "pt": "Ao usar o ataque Epic Splash, jogue dois dados de seis lados ao mesmo tempo. Se ambos mostrarem 1, você poderá procurar no seu baralho uma carta que evolui de Eevee e colocá-la na mão."
   },
-  "Una vez por partida, puedes evolucionar un Magikarp en juego a Magikarp BREAK, siguiendo las reglas estándar de evolución. Su máximo pasa a 40 HP. Los participantes del torneo reciben un token.": {
+  "Una vez por partida, puedes poner un marcador sobre uno de tus Magikarp en juego para convertirlo en Magikarp BREAK, con 40 PS. No puedes hacerlo en tu primer turno ni con un Magikarp que haya entrado en juego este turno.": {
     "en": "Once per game, you may place a token on a Magikarp in play to evolve it into Magikarp BREAK (40 HP). You cannot do this on your first turn or on a Magikarp put into play this turn.",
     "pt": "Uma vez por partida, você pode colocar um marcador em um Magikarp em jogo para evoluí-lo para Magikarp BREAK (40 PS). Não pode fazer isso no seu primeiro turno nem em um Magikarp colocado em jogo neste turno."
   },
-  "Si dejas fuera de combate a un Pokémon oponente mientras tu Pokémon Activo está confundido, roba una carta de Premio adicional.": {
+  "Si dejas Fuera de Combate a un Pokémon del rival con Epic Splash mientras tu Pokémon Activo está Confundido, tomas una carta de Premio adicional.": {
     "en": "If you Knock Out an opponent's Pokémon with Epic Splash while your Active Pokémon is Confused, take one additional Prize card.",
     "pt": "Se você Nocautear um Pokémon do oponente com Epic Splash enquanto seu Pokémon Ativo estiver Confuso, pegue uma carta de Prêmio adicional."
   },
@@ -586,6 +586,7 @@ export const translations = {
   "No se pudo cargar la agenda.": {en:"Could not load the schedule.",pt:"Não foi possível carregar a agenda."},
   "Imagen de otra edición en español": {en:"Image from another Spanish printing",pt:"Imagem de outra edição em espanhol"},
   "Token de Magikarp BREAK": {en:"Magikarp BREAK token",pt:"Marcador de Magikarp BREAK"},
+  "+1 Premio": {en:"+1 Prize",pt:"+1 Prêmio"}
 };
 export const supportedLanguages = ['es', 'en', 'pt'];
 const key = 'epic-site-language-v1';

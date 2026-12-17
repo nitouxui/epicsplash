@@ -615,32 +615,36 @@ function translateText(node) {
   const result = leading + next + trailing;
   if (node.nodeValue !== result) node.nodeValue = result;
 }
+const originalAttributes = new WeakMap();
+function translateAttributes(element) {
+  let saved = originalAttributes.get(element);
+  if (!saved) {
+    saved = new Map();
+    originalAttributes.set(element, saved);
+  }
+  for (const attribute of ['placeholder', 'title', 'aria-label']) {
+    if (!element.hasAttribute(attribute)) continue;
+    if (!saved.has(attribute)) saved.set(attribute, element.getAttribute(attribute));
+    const next = t(saved.get(attribute));
+    if (element.getAttribute(attribute) !== next) element.setAttribute(attribute, next);
+  }
+}
 function translateElement(root) {
-  if (root.nodeType === Node.TEXT_NODE) return translateText(root);
+  if (root.nodeType === Node.TEXT_NODE) {
+    if (!root.parentElement?.closest('script,style,textarea,[data-no-translate]')) translateText(root);
+    return;
+  }
   if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
   if (root.matches?.('script,style,textarea,[data-no-translate]')) return;
-  if (root.nodeType === Node.ELEMENT_NODE) {
-    for (const attribute of ['placeholder','title','aria-label']) {
-      if (!root.hasAttribute(attribute)) continue;
-      const source = 'source-' + attribute;
-      if (!root.dataset[source]) root.dataset[source] = root.getAttribute(attribute);
-      root.setAttribute(attribute, t(root.dataset[source]));
-    }
-  }
+  if (root.nodeType === Node.ELEMENT_NODE) translateAttributes(root);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
-      return node.parentElement?.closest('script,style,textarea,[data-no-translate]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      return node.parentElement?.closest('script,style,textarea,[data-no-translate]')
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
     }
   });
-  while(walker.nextNode()) translateText(walker.currentNode);
-  if (root.querySelectorAll) root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(element => {
-    for (const attribute of ['placeholder','title','aria-label']) {
-      if (!element.hasAttribute(attribute)) continue;
-      const source = 'source-' + attribute;
-      if (!element.dataset[source]) element.dataset[source] = element.getAttribute(attribute);
-      element.setAttribute(attribute,t(element.dataset[source]));
-    }
-  });
+  while (walker.nextNode()) translateText(walker.currentNode);
+  root.querySelectorAll?.('[placeholder],[title],[aria-label]').forEach(translateAttributes);
 }
 export function applyLanguage() {
   document.documentElement.lang = current === 'pt' ? 'pt-BR' : current;

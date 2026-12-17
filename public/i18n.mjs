@@ -586,7 +586,10 @@ export const translations = {
   "No se pudo cargar la agenda.": {en:"Could not load the schedule.",pt:"Não foi possível carregar a agenda."},
   "Imagen de otra edición en español": {en:"Image from another Spanish printing",pt:"Imagem de outra edição em espanhol"},
   "Token de Magikarp BREAK": {en:"Magikarp BREAK token",pt:"Marcador de Magikarp BREAK"},
-  "+1 Premio": {en:"+1 Prize",pt:"+1 Prêmio"}
+  "+1 Premio": {en:"+1 Prize",pt:"+1 Prêmio"},
+  "Imagen en español": {en:"Image in Spanish",pt:"Imagem em espanhol"},
+  "Algunas cartas no tienen imagen en el idioma seleccionado. ¿Descargar el PDF con las imágenes disponibles?": {en:"Some cards have no image in your selected language. Download the PDF with available images?",pt:"Algumas cartas não têm imagem no idioma selecionado. Baixar o PDF com as imagens disponíveis?"},
+  "Português (Brasil)": {en:"Brazilian Portuguese",pt:"Português (Brasil)"}
 };
 export const supportedLanguages = ['es', 'en', 'pt'];
 const key = 'epic-site-language-v1';

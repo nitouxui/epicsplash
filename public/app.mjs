@@ -1,6 +1,6 @@
 import { $, el, button } from './ui.mjs';
 import { initLanguageSwitcher, t, tr, language } from './i18n.mjs';
-import { catalog, cardPreview } from './catalog.mjs?v=5';
+import { catalog, cardPreview, enrichPortugueseCards } from './catalog.mjs?v=6';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
 import { connect } from './cloud.mjs?v=10';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';
@@ -34,7 +34,10 @@ function showPage() {
 }
 
 window.addEventListener('hashchange', showPage);
-document.addEventListener('epic:language-change', () => { if (ready) render(); });
+document.addEventListener('epic:language-change', () => {
+  if ($('language')) $('language').value = language();
+  if (ready) render();
+});
 showPage();
 if (isAdminPath) {
   for (const link of document.querySelectorAll('.top a[href^="#"]')) {
@@ -70,12 +73,16 @@ function usesImage(source, url) {
   return loaded === original || loaded.startsWith(original + '/');
 }
 
-function needsEnglishImageNotice(card, url) {
-  return card.spanish && !card.spanishImages.some(source => usesImage(source, url));
+function imageFallbackLanguage(card, url) {
+  if (!card.requestedLanguage || card.requestedLanguage === 'en') return '';
+  if (card.preferredImages.some(source => usesImage(source, url))) return '';
+  if (card.spanishImages.some(source => usesImage(source, url))) return 'es';
+  if (usesImage(card.image, url)) return 'en';
+  return '';
 }
 
 function imageOptions(card, quality) {
-  return [...new Set([...(card.spanishImages ?? []), card.image, card.alternateImage].filter(Boolean).flatMap(image =>
+  return [...new Set([...(card.preferredImages ?? []), ...(card.spanishImages ?? []), card.image, card.alternateImage].filter(Boolean).flatMap(image =>
     /\.(jpg|png|webp|svg)$/i.test(image) ? [image] : [
       image + '/' + quality + '.webp',
       image + '/' + quality + '.png'
@@ -104,30 +111,42 @@ try {
 } catch { /* Storage may be unavailable. */ }
 
 function localized(card) {
-  const spanish = $('language').value === 'es';
-  const backup = spanish ? spanishImageBackups[card.id] : undefined;
-  const [reprintId, reprintEdition] = spanish ? spanishReprints[card.id] ?? [] : [];
+  const requestedLanguage = $('language').value;
+  const spanish = requestedLanguage === 'es';
+  const portuguese = requestedLanguage === 'pt';
+  const backup = requestedLanguage !== 'en' ? spanishImageBackups[card.id] : undefined;
+  const [reprintId, reprintEdition] = requestedLanguage !== 'en' ? spanishReprints[card.id] ?? [] : [];
   const reprint = spanishImageBackups[reprintId];
-  // Basic Water Energy printings are interchangeable for deck construction.
   const alternateImage = card.key === 'water'
-    ? 'https://assets.tcgdex.net/' + (spanish ? 'es' : 'en') + '/xy/xy1/134'
+    ? 'https://assets.tcgdex.net/' + (portuguese ? 'pt' : spanish ? 'es' : 'en') + '/xy/xy1/134'
     : undefined;
-  const spanishImages = spanish ? [card.es?.image, backup?.image, reprint?.image, alternateImage].filter(Boolean) : [];
+  const spanishImages = requestedLanguage !== 'en'
+    ? [card.es?.image, backup?.image, reprint?.image].filter(Boolean) : [];
+  const preferredImages = portuguese
+    ? [card.pt?.image, alternateImage].filter(Boolean)
+    : spanish ? [...spanishImages, alternateImage].filter(Boolean) : [];
   return {
-    name: (spanish && (card.es?.name || backup?.name || reprint?.name || (alternateImage && 'Energía Agua'))) || card.name,
-    image: card.image,
+    id:card.id,
+    name: (portuguese && (card.pt?.name || card.es?.name || backup?.name || reprint?.name))
+      || (spanish && (card.es?.name || backup?.name || reprint?.name || (alternateImage && 'Energía Agua')))
+      || card.name,
+    image:card.image,
     spanish,
     spanishImages,
-    alternateImage,
+    preferredImages,
+    requestedLanguage,
+    alternateImage: spanish ? alternateImage : undefined,
     reprint,
     reprintEdition,
-    source: backup?.source ?? card.source
+    source:backup?.source ?? card.source
   };
 }
-
 function imageNotice(card, url) {
   if (usesImage(card.reprint?.image, url)) return tr('Imagen de otra edición en español · {0}', card.reprintEdition);
-  return needsEnglishImageNotice(card, url) ? t('Imagen en inglés') : '';
+  const fallback = imageFallbackLanguage(card, url);
+  return fallback === 'es' && card.requestedLanguage === 'pt'
+    ? t('Imagen en español')
+    : fallback === 'en' ? t('Imagen en inglés') : '';
 }
 
 function cardCategory(card) {
@@ -149,7 +168,7 @@ function renderCatalog() {
   const familySearch = species.some(name => normalize(name) === query);
   const matching = [...cards.values()].filter(card => card.key !== 'water' && (!category || cardCategory(card) === category) &&
     (!familySearch || / ex$/i.test(card.name)) &&
-    [card.name, localized(card).name, card.id].some(value => normalize(value).includes(query)));
+    [card.name, card.es?.name, card.pt?.name, localized(card).name, card.id].some(value => normalize(value ?? '').includes(query)));
   $('catalog').replaceChildren(...matching.slice(0, limit).map(card => {
     const translated = localized(card);
     const tile = el('article', null, {class: 'tile'});
@@ -163,7 +182,7 @@ function renderCatalog() {
     preview.append(image);
     const summary = tr('{0} · Máx. {1}', card.id, card.max);
     const imageLabel = el('small', summary +
-      (translated.spanish && !translated.spanishImages.length && translated.image ? ' · ' + t('Imagen en inglés') : ''));
+      (translated.requestedLanguage !== 'en' && !translated.preferredImages.length && translated.image ? ' · ' + (translated.requestedLanguage === 'pt' && translated.spanishImages.length ? t('Imagen en español') : t('Imagen en inglés')) : ''));
     image.onload = () => {
       const notice = imageNotice(translated, image.src);
       imageLabel.textContent = notice ? summary + ' · ' + notice : summary;
@@ -261,7 +280,7 @@ function renderDeck() {
     const preview = previews.get(id);
     const label = cardLabels[id];
     const name = card || preview ? localized(card ?? preview).name
-      : ($('language').value === 'es' ? label?.es : label?.en) ?? label?.en ?? id;
+      : ($('language').value === 'pt' ? label?.pt || label?.es : $('language').value === 'es' ? label?.es : label?.en) ?? label?.en ?? id;
     const category = card ? cardCategory(card) : label?.category ??
       ({pokemon: 'Pokémon', trainer: 'Entrenadores', entrenador: 'Entrenadores',
         energy: 'Energías', energia: 'Energías'})[normalize(preview?.category ?? '')] ??
@@ -338,13 +357,14 @@ $('add-basic-water').onclick = () => {
 
 $('clear').onclick = () => { if (!Object.keys(deck).length || confirm(t('¿Vaciar tu baraja?'))) { deck = {}; render(); } };
 for (const id of ['search', 'category', 'language']) $(id).addEventListener('input', () => { limit = 24; render(); });
+$('language').value = language();
 $('more').onclick = () => { limit += 24; renderCatalog(); };
 $('deck-view').onchange = render;
 $('include-break-token').onchange = () => { $('print').disabled = !canDownloadPDF(); };
 async function loadProxyImage(card) {
   const urls = new Set([...imageOptions(card, 'high'), ...imageOptions(card, 'low')]);
   for (const url of urls) {
-    const english = needsEnglishImageNotice(card, url);
+    const fallback = Boolean(imageFallbackLanguage(card, url));
     const imageId = usesImage(card.reprint?.image, url) ? spanishReprints[card.id][0] : card.id;
     const backup = spanishImageBackups[imageId]?.image;
     const localSpanish = url === backup && /limitlesstcg\.nyc3\.cdn|tiendaslevelup\.cl/.test(url);
@@ -369,7 +389,7 @@ async function loadProxyImage(card) {
         context.drawImage(bitmap, 0, 0, canvas.height, canvas.width);
       } else context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
-      return {data: canvas.toDataURL('image/jpeg', .92), english};
+      return {data: canvas.toDataURL('image/jpeg', .92), fallback};
     } catch { /* Try the next source. */ }
   }
   throw new Error(card.name);
@@ -397,8 +417,8 @@ $('print').onclick = async () => {
     ]);
     const missing = unique.filter((_, index) => results[index].status === 'rejected');
     if (missing.length) throw new Error(tr('Faltan imágenes para {0}.', [...new Set(missing.map(card => card.name))].join(', ')).replace(/\.$/, ''));
-    if (results.some(result => result.value.english) &&
-        !confirm(t('Algunas cartas solo tienen imagen disponible en inglés. ¿Descargar el PDF con esas imágenes?'))) {
+    if (results.some(result => result.value.fallback) &&
+        !confirm(t('Algunas cartas no tienen imagen en el idioma seleccionado. ¿Descargar el PDF con las imágenes disponibles?'))) {
       note.textContent = 'Descarga cancelada.';
       return;
     }
@@ -442,7 +462,7 @@ catalog().then(result => {
   ready = true;
   cardLabels = Object.fromEntries([...cards.values()].map(card => [
     card.id, {
-      en: card.name, es: card.es?.name ?? spanishImageBackups[card.id]?.name,
+      en: card.name, es: card.es?.name ?? spanishImageBackups[card.id]?.name, pt: card.pt?.name,
       category: cardCategory(card)
     }
   ]));
@@ -452,6 +472,14 @@ catalog().then(result => {
   if (result.missing.length) notes.push(tr('sin coincidencia en TCGdex: {0}', result.missing.join(', ')));
   $('catalog-status').textContent = notes.join(' · ');
   render();
+  enrichPortugueseCards(cards).then(found => {
+    if (!found) return;
+    for (const card of cards.values()) {
+      if (card.pt && cardLabels[card.id]) cardLabels[card.id].pt = card.pt.name;
+    }
+    try { localStorage.setItem(cardLabelsKey, JSON.stringify(cardLabels)); } catch { /* Optional storage. */ }
+    render();
+  });
 }).catch(() => {
   $('catalog-status').replaceChildren('No se pudo cargar el catálogo. ', button('Reintentar', () => location.reload()));
 });

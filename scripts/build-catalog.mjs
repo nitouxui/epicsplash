@@ -20,9 +20,10 @@ function classify(card, legality) {
 }
 
 async function buildCatalog() {
-  const [english, legality, pocket, spanish] = await Promise.all([
+  const [english, legality, pocket, spanish, portuguese] = await Promise.all([
     get(api + '/en/cards'), readFile(new URL('../public/legality.json', import.meta.url), 'utf8').then(JSON.parse),
-    get(api + '/en/series/tcgp'), get(api + '/es/cards')
+    get(api + '/en/series/tcgp'), get(api + '/es/cards'),
+    get(api + '/pt/cards').catch(() => [])
   ]);
   if (!pocket.sets?.length) throw new Error('No se pudo identificar la serie Pocket.');
   const pocketPrefixes = pocket.sets.map(set => set.id + '-');
@@ -65,7 +66,12 @@ async function buildCatalog() {
   }
   for (const candidate of retry) await verify(candidate);
   const localized = new Map(spanish.map(card => [card.id, card]));
-  for (const card of cards.values()) card.es = localized.get(card.id);
+  const brazilian = new Map(portuguese.map(card => [card.id, card]));
+  for (const card of cards.values()) {
+    card.es = localized.get(card.id);
+    const pt = brazilian.get(card.id);
+    if (pt?.name) card.pt = {id:pt.id, name:pt.name, image:pt.image};
+  }
   return {
     cards: [...cards.values()].sort((a, b) => a.id.localeCompare(b.id)),
     pocketPrefixes,

@@ -275,7 +275,7 @@ function renderDeck() {
     const count = entries.reduce((sum, entry) => sum + entry.quantity, 0);
     const section = el('section', null, {class: 'deck-category'});
     const content = el('div', null, {class: 'deck-category-cards'});
-    section.append(el('h5', category + ' · ' + count), content);
+    section.append(el('h5', t(category) + ' · ' + count), content);
     sections.push(section);
     content.append(...entries.map(({id, quantity, card, name, preview}) => {
       const row = el('div', null, {class: 'deck-row'});

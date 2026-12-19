@@ -1,3 +1,4 @@
+import { galleryStore } from './gallery-store.mjs';
 import config from './firebase-config.mjs';
 import { $, el, button } from './ui.mjs';
 import { language, t, tr } from './i18n.mjs';
@@ -12,6 +13,7 @@ export async function connect(builder) {
   const admin = $('admin');
   const events = $('events');
   if (!config) {
+    builder.gallery.offline();
     $('public-status').textContent = 'Las barajas publicadas estarán disponibles al conectar Firebase.';
     events.textContent = 'La agenda estará disponible al conectar Firebase.';
     admin.textContent = 'La administración requiere configurar Firebase.';
@@ -22,6 +24,7 @@ export async function connect(builder) {
     const client = app.initializeApp(config);
     const login = auth.getAuth(client);
     const store = db.getFirestore(client);
+    builder.gallery.attach(galleryStore(db,store));
     const ref = (name, id) => db.doc(store, name, id);
     const collection = name => db.collection(store, name);
     const rows = {decks: [], events: []};
@@ -66,7 +69,7 @@ export async function connect(builder) {
     $('load-preset').onclick = () => {
       const row = rows.decks.find(item => item.id === $('presets').value);
       if (row && (!Object.keys(builder.snapshot()).length || confirm(t('¿Reemplazar el borrador por esta baraja?'))))
-        builder.load(row.cards);
+        builder.load(row.cards, false, row.breakToken || builder.gallery.value());
     };
 
     function field(form, label, name, type, maxlength, required = true) {
@@ -106,7 +109,7 @@ export async function connect(builder) {
       const publishLabel = builderSlot ? 'Publicar baraja' : 'Publicar';
       const submit = el('button', publishLabel, {type: 'submit', class: 'primary'});
       function resetEditor() {
-        if (previousDraft) builder.load(previousDraft);
+        if (previousDraft) builder.load(previousDraft.cards,false,previousDraft.token);
         previousDraft = undefined;
         record = undefined;
         form.reset();
@@ -119,6 +122,7 @@ export async function connect(builder) {
         if (builderSlot && record) {
           const cards = Object.entries(builder.snapshot());
           const changed = title.value.trim() !== record.title ||
+            builder.gallery.value() !== (record.breakToken ?? '') ||
             cards.length !== Object.keys(record.cards).length ||
             cards.some(([id, quantity]) => record.cards[id] !== quantity);
           if (changed && !confirm(t('¿Volver al listado y descartar los cambios de esta baraja?'))) return;
@@ -152,6 +156,8 @@ export async function connect(builder) {
           Object.assign(payload, {startAt, location: location.value.trim(), details: details.value.trim(), url: url.value.trim()});
         } else {
           payload.cards = builder.snapshot();
+          const token = builder.gallery.value();
+          if (token) payload.breakToken = token;
           const total = Object.values(payload.cards).reduce((sum, quantity) => sum + quantity, 0);
           if (total < 1 || total > 60) throw new Error(t('La lista debe tener entre 1 y 60 cartas.'));
         }
@@ -159,7 +165,10 @@ export async function connect(builder) {
         let savedId = record?.id;
         section.inert = true;
         try {
-          if (record) await db.updateDoc(ref(name, record.id), payload);
+          if (record) {
+            const removeToken = builderSlot && record.breakToken && !payload.breakToken;
+            await db.updateDoc(ref(name,record.id),removeToken ? {...payload,breakToken:db.deleteField()} : payload);
+          }
           else savedId = (await db.addDoc(collection(name), payload)).id;
         } finally {
           section.inert = false;
@@ -167,9 +176,9 @@ export async function connect(builder) {
         const success = editing ? tr('Cambios guardados en «{0}».', payload.title) : tr('«{0}» se publicó.', payload.title);
         if (builderSlot) {
           if (!editing) {
-            previousDraft = {};
+            previousDraft = {cards:{},token:''};
             builder.load({});
-            builder.load(payload.cards, true);
+            builder.load(payload.cards, true, payload.breakToken);
           }
           record = {...payload, id: savedId};
           editorHeading.textContent = tr('Editando «{0}»', payload.title);
@@ -208,7 +217,7 @@ export async function connect(builder) {
               return;
             }
             if (record && !confirm(tr('¿Descartar los cambios y editar «{0}»?', row.title))) return;
-            if (builderSlot && !record) previousDraft = builder.snapshot();
+            if (builderSlot && !record) previousDraft = {cards:builder.snapshot(),token:builder.gallery.value()};
             record = row;
             title.value = row.title;
             if (name === 'events') {
@@ -216,7 +225,7 @@ export async function connect(builder) {
               location.value = row.location;
               details.value = row.details;
               url.value = row.url;
-            } else builder.load(row.cards, true);
+            } else builder.load(row.cards, true, row.breakToken);
             reset.hidden = false;
             feedback.textContent = '';
             editorHeading.textContent = tr('Editando «{0}»', row.title);
@@ -266,6 +275,7 @@ export async function connect(builder) {
     }
 
     function renderAdmin() {
+      builder.gallery.resetAdmin();
       editorsListener?.();
       editorsListener = undefined;
       $('deck-builder').querySelectorAll('[data-admin-deck-control]').forEach(control => control.remove());
@@ -293,6 +303,7 @@ export async function connect(builder) {
         const control = button(label, () => {
           for (const item of panels) {
             item.panel.hidden = item.panel !== panel;
+            if (!item.panel.hidden) item.panel.activate?.();
             item.control.setAttribute('aria-pressed', String(item.panel === panel));
           }
         });
@@ -305,6 +316,7 @@ export async function connect(builder) {
       if (!$('administracion').hidden) builderSlot.append($('deck-builder'));
       addPanel('Barajas', manager('decks', 'Crear una baraja', builderSlot));
       addPanel('Torneos', manager('events', 'Programar torneos'));
+      addPanel('Galerías', builder.gallery.admin(user.uid,editable));
       if (isSuper()) {
         const form = el('form', null, {class: 'manager'});
         form.append(el('h3', 'Permisos de administrador'));
@@ -378,6 +390,7 @@ export async function connect(builder) {
       }, showError);
     });
   } catch {
+    builder.gallery.offline();
     admin.textContent = 'No se pudo conectar con Firebase.';
     events.textContent = 'No se pudo cargar la agenda.';
   }

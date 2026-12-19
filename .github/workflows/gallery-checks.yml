@@ -1,0 +1,26 @@
+name: Gallery rules
+on:
+  push:
+    paths:
+      - 'firestore.rules'
+      - 'public/gallery-store.mjs'
+      - 'scripts/check-gallery-rules.mjs'
+      - '.github/workflows/gallery-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: node --test tests/*.test.mjs
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund firebase-tools@14 firebase@11.10.0 @firebase/rules-unit-testing@4
+      - run: npx firebase emulators:exec --only firestore --project demo-epic-splash 'node scripts/check-gallery-rules.mjs'

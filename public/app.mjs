@@ -2,7 +2,8 @@ import { $, el, button } from './ui.mjs';
 import { initLanguageSwitcher, t, tr, language } from './i18n.mjs';
 import { catalog, cardPreview, enrichPortugueseCards } from './catalog.mjs?v=6';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
-import { connect } from './cloud.mjs?v=10';
+import { connect } from './cloud.mjs?v=11';
+import { galleries } from './galleries.mjs';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';
 
 initLanguageSwitcher();
@@ -257,9 +258,21 @@ function change(id, difference) {
   render();
 }
 
+const tokenKey = draftKey + '-break-token';
+const gallery = galleries({
+  key: tokenKey,
+  change() {
+    if (!temporaryDeck) {
+      try { localStorage.setItem(tokenKey,gallery.value()); } catch { /* Optional storage. */ }
+    }
+    $('print').disabled = !canDownloadPDF();
+  }
+});
+gallery.start();
+
 function canDownloadPDF() {
   const {total} = status(deck, cards);
-  return !preparingPDF && (total >= 1 || $('include-break-token').checked) &&
+  return !preparingPDF && gallery.ready() && (total >= 1 || !!gallery.value()) &&
     total <= 60 && Object.keys(deck).every(id => cards.has(id));
 }
 
@@ -355,13 +368,13 @@ $('add-basic-water').onclick = () => {
   if (canAdd(deck, cards, basicWaterId)) change(basicWaterId, 1);
 };
 
-$('clear').onclick = () => { if (!Object.keys(deck).length || confirm(t('¿Vaciar tu baraja?'))) { deck = {}; render(); } };
+$('clear').onclick = () => { if ((!Object.keys(deck).length && !gallery.value()) || confirm(t('¿Vaciar tu baraja?'))) { deck = {}; gallery.restore(''); render(); } };
 for (const id of ['search', 'category', 'language']) $(id).addEventListener('input', () => { limit = 24; render(); });
 $('language').value = language();
 $('more').onclick = () => { limit += 24; renderCatalog(); };
 $('deck-view').onchange = render;
-$('include-break-token').onchange = () => { $('print').disabled = !canDownloadPDF(); };
 async function loadProxyImage(card) {
+  if (card.token) return gallery.pdf();
   const urls = new Set([...imageOptions(card, 'high'), ...imageOptions(card, 'low')]);
   for (const url of urls) {
     const fallback = Boolean(imageFallbackLanguage(card, url));
@@ -383,11 +396,7 @@ async function loadProxyImage(card) {
       const context = canvas.getContext('2d');
       context.fillStyle = '#fff';
       context.fillRect(0, 0, canvas.width, canvas.height);
-      if (card.landscape) {
-        context.translate(0, canvas.height);
-        context.rotate(-Math.PI / 2);
-        context.drawImage(bitmap, 0, 0, canvas.height, canvas.width);
-      } else context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
       return {data: canvas.toDataURL('image/jpeg', .92), fallback};
     } catch { /* Try the next source. */ }
@@ -398,13 +407,7 @@ async function loadProxyImage(card) {
 $('print').onclick = async () => {
   if (!canDownloadPDF()) return;
   const selected = Object.entries(deck).flatMap(([id, n]) => Array(n).fill({id, ...localized(cards.get(id))}));
-  if ($('include-break-token').checked) {
-    selected.push({
-      name: 'Token de Magikarp BREAK',
-      image: './assets/magikarp-break-token.png',
-      landscape: true
-    });
-  }
+  if (gallery.value()) selected.push({name:t('Token de Magikarp BREAK'), token:true});
   const note = $('print-status');
   preparingPDF = true;
   $('print').disabled = true;
@@ -485,10 +488,12 @@ catalog().then(result => {
 });
 
 connect({
+  gallery,
   snapshot: () => ({...deck}),
-  load: (candidate, temporary = false) => {
+  load: (candidate, temporary = false, token = '') => {
     temporaryDeck = temporary;
     deck = cleanDeck(candidate);
+    gallery.restore(token);
     render();
   }
 });

@@ -45,3 +45,14 @@ test('gallery anchors, selection and admin labels are available in all site lang
     assert.ok(translations[label].en && translations[label].pt);
   }
 });
+
+test('all UI modules share one cache-busted language instance',async()=>{
+  const imports = new Set();
+  for (const name of ['app','cloud','galleries','gallery-admin','gallery-store']) {
+    const src = await readFile(new URL('../public/'+name+'.mjs',import.meta.url),'utf8');
+    const path = src.match(/from '(\.\/i18n\.mjs[^']*)'/)?.[1];
+    assert.match(path,/\?v=[0-9]+$/);
+    imports.add(path);
+  }
+  assert.equal(imports.size,1);
+});

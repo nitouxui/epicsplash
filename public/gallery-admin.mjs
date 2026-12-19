@@ -1,6 +1,6 @@
 import {el,button} from './ui.mjs';
-import {t,tr} from './i18n.mjs';
-import {prepareUpload, allowedTypes} from './gallery-store.mjs';
+import {t,tr} from './i18n.mjs?v=2';
+import {prepareUpload, allowedTypes} from './gallery-store.mjs?v=2';
 
 const messages = {
   offline:'No se pudo conectar con la galería. Comprueba los permisos de Firestore y vuelve a cargar la página.',

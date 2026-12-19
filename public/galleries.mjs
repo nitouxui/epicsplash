@@ -1,7 +1,7 @@
 import {$,el,button} from './ui.mjs';
-import {language,t,tr} from './i18n.mjs';
+import {language,t,tr} from './i18n.mjs?v=2';
 import {stock, originalId, tokenForPDF} from './break-art.mjs';
-import {galleryManager} from './gallery-admin.mjs';
+import {galleryManager} from './gallery-admin.mjs?v=2';
 
 const art = 'art', winner = 'winner';
 const heading = kind => kind === art ? 'Magikarp BREAK' : 'Hall of Fame';

@@ -21,3 +21,13 @@ Los torneos usan el huso de Santiago de Chile. Si el cambio de hora duplica una 
 ## Catálogo
 
 La lista base en `public/legality.json` sigue el [manual oficial en inglés](https://docs.google.com/document/d/1_YZU3WVeESPZ1tR4r9uVvFLpKcaJWBiU3GxJvIC-gtU/edit), cuya actualización del 3 de agosto de 2026 incorpora el límite compartido de Yell Horn y Dark Bell. Las cartas sin asteriscos siguen el máximo estándar de cuatro. Las imágenes y nombres se consultan en [TCGdex](https://tcgdex.dev/). Para algunas impresiones, el Deckbuilder usa como respaldo una imagen en español de [Limitless TCG](https://limitlesstcg.com/cards), verificada para la misma expansión y número. Si la imagen disponible está en inglés, se indica en la ficha y antes de imprimir. Si faltan imágenes en ambos idiomas, la impresión se detiene e indica las cartas afectadas.
+
+## Galerías de la comunidad
+
+- En `/admin`, abre **Galerías** y elige **Hall of Fame** o **Magikarp BREAK**. Se aceptan archivos JPG, PNG o WebP de hasta 12 MB. Los editores pueden modificar sus propios aportes. El superadministrador gestiona todos los aportes.
+- En **Hall of Fame** se publica el nombre o alias, el torneo y la fecha de la victoria. Las fotos aparecen por fecha del torneo, de más reciente a más antigua.
+- En **Galería BREAK** se publica el diseño completo, con título, artista y enlace opcional. El botón **Usar como token** lo lleva al Deckbuilder. Al imprimir se añade una sola copia fuera del límite de 60 cartas. La preferencia se guarda en el borrador y, si se publica la baraja, en el campo opcional `breakToken`. Si falta un arte seleccionado, el sitio avisa y ofrece el original de Unown.
+- La [colección inicial](https://docs.google.com/document/d/1gwaqcWTXmzWyukswF5GtXmWqilwkpsuGNde45Sp2zf4/mobilebasic) incluye nueve obras con créditos en `public/break-art.mjs`. La plantilla Shiny se ofrece por separado. Estos archivos se sirven desde Hosting. Los aportes nuevos se gestionan en Firestore.
+- Cada publicación guarda una miniatura de hasta 68 kB en `gallery/{id}` y la imagen para ampliar e imprimir en `gallery/{id}/images/full` (JPEG de hasta 1800 px y 900 kB). El navegador prepara las imágenes antes de subirlas. No se requiere habilitar Cloud Storage.
+
+El flujo **Gallery rules** ejecuta pruebas en un emulador aislado y aplica los cambios de `firestore.rules` solo al actualizar ese archivo en `main`, si la versión activa coincide con la revisión anterior. Si encuentra cambios hechos desde la consola o faltan permisos de publicación, revisa las reglas activas y concilia las diferencias antes de desplegar. El flujo de Hosting sigue siendo independiente.

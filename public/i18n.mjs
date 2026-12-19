@@ -5,7 +5,7 @@ export const translations = {
   "Galería": {en:"Gallery",pt:"Galeria"},
   "04 / GANADORES": {en:"04 / WINNERS",pt:"04 / VENCEDORES"},
   "05 / ARTE DE LA COMUNIDAD": {en:"05 / COMMUNITY ART",pt:"05 / ARTE DA COMUNIDADE"},
-  "Quienes han ganado los torneos de Epic Splash.": {en:"Winners of Epic Splash tournaments.",pt:"Quem venceu os torneios de Epic Splash."},
+  "Conoce a quienes ganaron los torneos de Epic Splash.": {en:"Winners of Epic Splash tournaments.",pt:"Quem venceu os torneios de Epic Splash."},
   "Ver próximos torneos": {en:"View upcoming tournaments",pt:"Ver próximos torneios"},
   "Aún no hay ganadores publicados.": {en:"No winners have been posted yet.",pt:"Ainda não há vencedores publicados."},
   "Elige un diseño para imprimirlo como token junto a tu baraja.": {en:"Pick a design to print as a token with your deck.",pt:"Escolha uma arte para imprimir como marcador junto com seu baralho."},

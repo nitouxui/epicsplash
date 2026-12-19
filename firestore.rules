@@ -46,7 +46,7 @@ service cloud.firestore {
         return existsAfter(/databases/$(database)/documents/gallery/$(id)/images/full);
       }
       allow read: if true;
-      allow create: if mayCreate() && id.matches('^[A-Za-z0-9_-]{20}$')
+      allow create: if mayCreate() && id.matches('^[A-Za-z0-9]{20}$')
         && galleryIsValid(request.resource.data) && hasImageAfter();
       allow update: if mayManage() && sameOwner() && request.resource.data.kind == resource.data.kind
         && request.resource.data.createdAt == resource.data.createdAt

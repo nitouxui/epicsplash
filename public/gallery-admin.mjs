@@ -131,14 +131,14 @@ export function galleryManager({store, rows, states, uid, editable, show, watch}
         return;
       }
       panel.inert = true;
-      const fields = {kind,title:name.value.trim(),credit:by.value.trim(),owner:row?.owner ?? uid,
+      const payload = {kind,title:name.value.trim(),credit:by.value.trim(),owner:row?.owner ?? uid,
         date:date?.value ?? '',url:link?.value.trim() ?? '',alt:alt.value.trim()};
       feedback.textContent = 'Guardando…';
       try {
-        await store.save(row,fields,upload);
+        await store.save(row,payload,upload);
         panel.inert = false;
         finish();
-        feedback.textContent = row ? tr('Cambios guardados en «{0}».',fields.title) : tr('«{0}» se publicó.',fields.title);
+        feedback.textContent = row ? tr('Cambios guardados en «{0}».',payload.title) : tr('«{0}» se publicó.',payload.title);
       } catch { feedback.textContent = messages.error; }
       finally { panel.inert = false; }
     };

@@ -106,8 +106,9 @@ export function galleries({key, change}) {
     const entries = list(kind);
     $(kind+'-grid').replaceChildren(...entries.map(item => tile(item)));
     if (kind === winner) {
-      $('winner-empty').hidden = entries.length > 0 || states.winner === 'loading';
-      $('winner-status').textContent = states.winner === 'loading' ? 'Cargando galería…' : '';
+      $('winner-empty').hidden = entries.length > 0 || states.winner !== 'ready';
+      $('winner-status').textContent = states.winner === 'loading' ? 'Cargando galería…'
+        : states.winner === 'error' ? 'No se pudo cargar la galería.' : '';
     }
     if (kind === art && picker) showPicker();
     if (viewing?.kind === kind && !entries.some(item => item.id === viewing.id)) dialog.close();
@@ -152,7 +153,7 @@ export function galleries({key, change}) {
     const meta = caption(item);
     meta.setAttribute('aria-live','polite');
     footer.append(meta);
-    if (item.kind === art) footer.append(useButton(item));
+    if (item.kind === art && $('administracion').hidden) footer.append(useButton(item));
     const bar = el('div',null,{class:'gallery-steps'});
     for (const [direction,label] of [[-1,'Anterior'],[1,'Siguiente']]) {
       const control = button(direction === 1 ? '→' : '←',() => step(direction));
@@ -230,7 +231,7 @@ export function galleries({key, change}) {
       return manager.panel;
     },
     restore,
-    value:() => selected()?.id ?? selection,
+    value:() => selection,
     ready:() => !selection || !!selected(),
     pdf:() => tokenForPDF(selected(),imageBlob)
   };

@@ -168,8 +168,7 @@ export async function connect(builder) {
           if (record) {
             const removeToken = builderSlot && record.breakToken && !payload.breakToken;
             await db.updateDoc(ref(name,record.id),removeToken ? {...payload,breakToken:db.deleteField()} : payload);
-          }
-          else savedId = (await db.addDoc(collection(name), payload)).id;
+          } else savedId = (await db.addDoc(collection(name), payload)).id;
         } finally {
           section.inert = false;
         }

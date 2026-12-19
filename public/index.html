@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Conoce Epic Splash, arma tu baraja de Pokémon TCG e imprime proxies para jugar.">
 <title>Epic Splash · Pokémon TCG</title>
-<link rel="stylesheet" href="./styles.css?v=38">
-<script type="module" src="./app.mjs?v=47"></script>
+<link rel="stylesheet" href="./styles.css?v=39">
+<script type="module" src="./app.mjs?v=48"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#inicio"><span>✦</span> EPIC SPLASH</a><nav aria-label="Principal"><a href="#inicio" aria-current="page">Inicio</a><a href="#manual">Manual</a><a href="#constructor">Deckbuilder</a><a href="#eventos">Torneos</a></nav><div class="site-language" role="group" aria-label="Site language / Idioma do site / Idioma del sitio"><span aria-hidden="true">🌐</span><button type="button" data-site-language="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-site-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-site-language="pt" lang="pt-BR" aria-label="Português do Brasil" aria-pressed="false">PT</button></div></header>
+<header class="top"><a class="brand" href="#inicio"><span>✦</span> EPIC SPLASH</a><nav aria-label="Principal"><a href="#inicio" aria-current="page">Inicio</a><a href="#manual">Manual</a><a href="#constructor">Deckbuilder</a><a href="#eventos">Torneos</a><a href="#hall-of-fame">Hall of Fame</a><a href="#magikarp-break">Galería BREAK</a></nav><div class="site-language" role="group" aria-label="Site language / Idioma do site / Idioma del sitio"><span aria-hidden="true">🌐</span><button type="button" data-site-language="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-site-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-site-language="pt" lang="pt-BR" aria-label="Português do Brasil" aria-pressed="false">PT</button></div></header>
 <main>
 <section class="hero" id="inicio">
 <div class="splash-scene" aria-hidden="true">
@@ -224,14 +224,52 @@
 <button id="add-basic-water" type="button" hidden>Añadir Agua básica</button>
 <div class="deck-head"><h4>Cartas en tu baraja</h4><label>Vista<select id="deck-view"><option value="list">Lista</option><option value="grid" selected>Grilla</option></select></label></div>
 <div id="deck"></div>
+<div class="token-box" id="token-box">
 <label class="print-token"><input id="include-break-token" type="checkbox"><span>Incluir token de Magikarp BREAK</span></label>
+<div class="token-row" id="token-row" hidden>
+  <img id="token-preview" width="126" height="90" alt="">
+  <div><strong id="token-title" data-no-translate></strong><p id="token-credit" class="muted" data-no-translate></p>
+  <button id="token-choose" type="button" aria-haspopup="dialog">Cambiar diseño</button></div>
+</div>
+<p role="status" id="token-note" class="muted"></p>
+</div>
 <div class="actions"><button id="print" class="primary" disabled>Descargar PDF</button><button id="clear">Vaciar</button></div><p class="muted">Si te gusta el formato, te invitamos a conseguir las cartas originales y llevar Epic Splash a tu regional más cercano.</p><p id="print-status" role="status" class="muted">PDF A4 con cartas de 63 × 88 mm. Imprime al 100 % para conservar su tamaño.</p></aside>
 </div>
 </div>
 </section>
 <section id="eventos" class="section" hidden><p class="eyebrow">03 / COMUNIDAD</p><h2>Próximos torneos</h2><div id="events" class="rule-grid" aria-live="polite"></div></section>
-<section id="administracion" class="section" hidden><div class="admin-top"><div id="admin-session"></div><p class="eyebrow">04 / EQUIPO</p></div><h2>Administración</h2><div id="admin"></div></section>
+<section id="hall-of-fame" class="section gallery" hidden>
+  <p class="eyebrow">04 / GANADORES</p>
+  <h2>Hall of Fame</h2>
+  <p>Conoce a quienes ganaron los torneos de Epic Splash.</p>
+  <div id="winner-grid" class="gallery-grid"></div>
+  <p id="winner-status" role="status" class="muted">Cargando galería…</p>
+  <div id="winner-empty" hidden>
+    <img src="./assets/magikarp.svg" alt="" width="94" height="107">
+    <div><h3>Aún no hay ganadores publicados.</h3><a href="#eventos">Ver próximos torneos</a></div>
+  </div>
+</section>
+<section id="magikarp-break" class="section gallery" hidden>
+  <p class="eyebrow">05 / ARTE DE LA COMUNIDAD</p>
+  <h2>Magikarp BREAK <em>Art Gallery</em></h2>
+  <p>Elige un diseño para imprimirlo como token junto a tu baraja.</p>
+  <div class="gallery-grid" id="art-grid"></div>
+  <p id="art-status" role="status" class="muted"></p>
+  <aside class="gallery-resources">
+    <a href="./assets/break/template.png" download="Magikarp-BREAK-Shiny.png"><img src="./assets/break/template.png" width="160" height="115" alt="Plantilla Shiny" loading="lazy"></a>
+    <div><h3>Crea tu propio Magikarp BREAK</h3>
+      <p><a href="./assets/break/template.png" download="Magikarp-BREAK-Shiny.png">Plantilla Shiny</a> · Paulo to the Peak</p>
+      <p><a href="https://drive.google.com/file/d/1JGW58gw-Zhny_bjH4ACzDLnOdqf5soFj/view" rel="noopener noreferrer" target="_blank">Plantilla PSD y video ↗</a> · @JustFlipHeads</p>
+    </div>
+    <a href="mailto:epic.splash.format@gmail.com" class="button">Enviar mi diseño</a>
+  </aside>
+</section>
+<section id="administracion" class="section" hidden><div class="admin-top"><div id="admin-session"></div><p class="eyebrow">06 / EQUIPO</p></div><h2>Administración</h2><div id="admin"></div></section>
 </main>
+<dialog id="gallery-dialog" aria-labelledby="gallery-heading">
+  <div class="gallery-bar"><h3 id="gallery-heading"></h3><button type="button" autofocus id="gallery-close">Cerrar <span aria-hidden="true">×</span></button></div>
+  <div id="gallery-content"></div>
+</dialog>
 <dialog id="card-detail" aria-labelledby="card-detail-title">
   <div class="card-detail-bar">
     <span class="eyebrow">DETALLE DE CARTA</span>

@@ -18,7 +18,8 @@ service cloud.firestore {
       return data.title is string && data.title.size() > 0 && data.title.size() <= 100;
     }
     function deckIsValid(data) {
-      return data.keys().hasOnly(['title', 'owner', 'cards']) && titleIsValid(data)
+      return data.keys().hasOnly(['title', 'owner', 'cards', 'breakToken']) && titleIsValid(data)
+        && (!('breakToken' in data) || (data.breakToken is string && data.breakToken.matches('^[A-Za-z0-9_-]{1,80}$')))
         && data.cards is map && data.cards.size() > 0 && data.cards.size() <= 60;
     }
     function eventIsValid(data) {
@@ -27,6 +28,42 @@ service cloud.firestore {
         && data.location is string && data.location.size() > 0 && data.location.size() <= 200
         && data.details is string && data.details.size() <= 1000
         && data.url is string && data.url.size() <= 500 && (data.url == '' || data.url.matches('https?://.+'));
+    }
+    function galleryIsValid(data) {
+      return data.keys().hasOnly(['title', 'owner', 'kind', 'credit', 'url', 'date', 'alt', 'createdAt', 'thumb'])
+        && titleIsValid(data)
+        && data.credit is string && data.credit.size() > 0 && data.credit.size() <= 140
+        && data.alt is string && data.alt.size() <= 240
+        && data.createdAt is int && data.createdAt > 0
+        && data.thumb is bytes && data.thumb.size() > 0 && data.thumb.size() <= 68000
+        && ((data.kind == 'art' && data.date == '' && data.url is string && data.url.size() <= 500
+             && (data.url == '' || data.url.matches('https://.+')))
+          || (data.kind == 'winner' && data.url == '' && data.date is string
+             && data.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')));
+    }
+    match /gallery/{id} {
+      function hasImageAfter() {
+        return existsAfter(/databases/$(database)/documents/gallery/$(id)/images/full);
+      }
+      allow read: if true;
+      allow create: if mayCreate() && id.matches('^[A-Za-z0-9]{20}$')
+        && galleryIsValid(request.resource.data) && hasImageAfter();
+      allow update: if mayManage() && sameOwner() && request.resource.data.kind == resource.data.kind
+        && request.resource.data.createdAt == resource.data.createdAt
+        && galleryIsValid(request.resource.data) && hasImageAfter();
+      allow delete: if mayManage() && !hasImageAfter();
+      match /images/full {
+        function entry() { return /databases/$(database)/documents/gallery/$(id); }
+        function mayEditImage(owner) {
+          return superadmin() || (roleIs('editor') && owner == request.auth.uid);
+        }
+        allow get: if exists(entry());
+        allow create, update: if mayEditImage(getAfter(entry()).data.owner)
+          && request.resource.data.keys().hasOnly(['image'])
+          && request.resource.data.image is bytes && request.resource.data.image.size() > 0
+          && request.resource.data.image.size() <= 900000;
+        allow delete: if mayEditImage(get(entry()).data.owner) && !existsAfter(entry());
+      }
     }
     match /roles/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || superadmin());

@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs';
+import {t} from './i18n.mjs?v=2';
 
 export const allowedTypes = ['image/jpeg','image/png','image/webp'];
 export const maxUpload = 12 * 1024 * 1024;

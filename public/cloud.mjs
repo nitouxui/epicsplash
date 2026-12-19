@@ -1,7 +1,7 @@
-import { galleryStore } from './gallery-store.mjs';
+import { galleryStore } from './gallery-store.mjs?v=2';
 import config from './firebase-config.mjs';
 import { $, el, button } from './ui.mjs';
-import { language, t, tr } from './i18n.mjs';
+import { language, t, tr } from './i18n.mjs?v=2';
 
 const version = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-';
 const formatEventDate = date => new Intl.DateTimeFormat(

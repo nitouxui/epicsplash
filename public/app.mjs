@@ -1,9 +1,9 @@
 import { $, el, button } from './ui.mjs';
-import { initLanguageSwitcher, t, tr, language } from './i18n.mjs';
+import { initLanguageSwitcher, t, tr, language } from './i18n.mjs?v=2';
 import { catalog, cardPreview, enrichPortugueseCards } from './catalog.mjs?v=6';
 import { canAdd, magikarp, normalize, species, status } from './rules.mjs';
-import { connect } from './cloud.mjs?v=11';
-import { galleries } from './galleries.mjs';
+import { connect } from './cloud.mjs?v=12';
+import { galleries } from './galleries.mjs?v=2';
 import { spanishImageBackups, spanishReprints } from './spanish-image-backups.mjs?v=12';
 
 initLanguageSwitcher();

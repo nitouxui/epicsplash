@@ -11,7 +11,7 @@ export const translations = {
   "Elige un diseño para imprimirlo como token junto a tu baraja.": {en:"Pick a design to print as a token with your deck.",pt:"Escolha uma arte para imprimir como marcador junto com seu baralho."},
   "Crea tu propio Magikarp BREAK": {en:"Create your own Magikarp BREAK",pt:"Crie seu próprio Magikarp BREAK"},
   "Plantilla Shiny": {en:"Shiny template",pt:"Modelo Shiny"},
-  "Plantilla PSD y video ↗": {en:"PSD template and video ↗",pt:"Modelo em PSD e vídeo ↗"},
+  "Plantilla PSD ↗": {en:"PSD template ↗",pt:"Modelo em PSD ↗"},
   "Enviar mi diseño": {en:"Submit my art",pt:"Enviar minha arte"},
   "Usar como token": {en:"Use as token",pt:"Usar como marcador"},
   "Usar «{0}» de {1} como token": {en:"Use “{0}” by {1} as a token",pt:"Usar “{0}” de {1} como marcador"},
